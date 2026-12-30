@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { TDSLoader } from 'three/addons/loaders/TDSLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import './style.css';
 
 const $ = (id) => document.getElementById(id);
@@ -13,6 +14,11 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.45;
+// A small prefiltered studio map gives the car's metallic paint useful reflections.
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = .55;
+pmrem.dispose();
 $('scene').appendChild(renderer.domElement);
 
 const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.ShaderMaterial({side:THREE.BackSide, depthWrite:false, fog:false, uniforms:{top:{value:new THREE.Color('#405879')}, middle:{value:new THREE.Color('#c99b9b')}, bottom:{value:new THREE.Color('#efe0ca')}}, vertexShader:'varying vec3 vPos; void main(){ vPos=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }', fragmentShader:'varying vec3 vPos; uniform vec3 top; uniform vec3 middle; uniform vec3 bottom; void main(){ float h=normalize(vPos).y; vec3 c=mix(bottom,middle,smoothstep(-.12,.19,h)); c=mix(c,top,smoothstep(.1,.75,h)); gl_FragColor=vec4(c,1.); }'}));
@@ -88,24 +94,29 @@ for(let z=-370;z<=370;z+=39)for(const s of [-1,1]){
 const car = new THREE.Group();scene.add(car);
 const carVisual = new THREE.Group();car.add(carVisual);
 const modelHolder = new THREE.Group();carVisual.add(modelHolder);
-const shadow = new THREE.Mesh(new THREE.CircleGeometry(2.05,32),new THREE.MeshBasicMaterial({color:0x111723,transparent:true,opacity:.26,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.scale.set(1,1.45,1);shadow.position.y=.037;car.add(shadow);
+const shadow = new THREE.Mesh(new THREE.CircleGeometry(1.35,32),new THREE.MeshBasicMaterial({color:0x111723,transparent:true,opacity:.26,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.scale.set(1,1.75,1);shadow.position.y=.037;car.add(shadow);
 const lampGlow=new THREE.MeshBasicMaterial({color:0xffe9c8,transparent:true,opacity:.76});
 const headLights=[];
 for(const side of [-1,1]){
- const light=new THREE.SpotLight(0xffe9ca,12,42,.43,.58,1.7);light.position.set(side*.66,.72,1.77);light.target.position.set(side*1.1,-.4,19);car.add(light,light.target);headLights.push(light);
- const dot=new THREE.Mesh(new THREE.SphereGeometry(.08,8,8),lampGlow);dot.position.set(side*.67,.73,1.85);car.add(dot);
+ const light=new THREE.SpotLight(0xffe9ca,12,42,.43,.58,1.7);light.position.set(side*.76,.58,2.03);light.target.position.set(side*1.1,-.4,19);car.add(light,light.target);headLights.push(light);
+ const dot=new THREE.Mesh(new THREE.SphereGeometry(.08,8,8),lampGlow);dot.position.set(side*.77,.58,2.07);car.add(dot);
 }
-const loader=new TDSLoader();loader.setResourcePath('/models/pride/');
+const loader=new GLTFLoader();
 let modelReady=false;
-loader.load('/models/pride/pride.3ds', (model)=>{
- // The original 3DS is Z-up and ~120 authoring units long. Rotate Z-up to Y-up,
- // normalize to ~4.2 meters and keep the source geometry/materials intact.
- model.rotation.x=-Math.PI/2;model.scale.setScalar(.035);
- model.traverse((obj)=>{if(obj.isMesh){obj.frustumCulled=false;const mats=Array.isArray(obj.material)?obj.material:[obj.material];for(const mat of mats){if(!mat)continue;mat.side=THREE.DoubleSide;if(mat.map)mat.map.colorSpace=THREE.SRGBColorSpace;mat.needsUpdate=true;}}});
- modelHolder.add(model);modelHolder.position.y=.04;
+const brakeMaterials=[];
+loader.load('/models/r8/r8.glb', (gltf)=>{
+ // The uploaded KeyShot OBJ is Y-up and uses millimeters. Its 169,840
+ // vertices / 72,202 faces and 20 material groups were preserved in the GLB.
+ const model=gltf.scene;
+ model.traverse((obj)=>{if(obj.isMesh){
+   obj.frustumCulled=true;
+   const mats=Array.isArray(obj.material)?obj.material:[obj.material];
+   for(const mat of mats){if(mat?.name==='Emissive Warm #3')brakeMaterials.push(mat);}
+ }});
+ modelHolder.add(model);modelHolder.position.y=.025;
  modelReady=true;$('startBtn').disabled=false;$('startLabel').textContent='شروع رانندگی';
 },(progress)=>{if(progress.total){$('startLabel').textContent=`در حال بارگذاری مدل... ${Math.min(99,Math.round(progress.loaded/progress.total*100))}٪`;}},(err)=>{
- console.error('Pride model failed to load',err);$('startLabel').textContent='بارگذاری ناموفق — تلاش دوباره';$('startBtn').disabled=false;
+ console.error('R8 model failed to load',err);$('startLabel').textContent='بارگذاری ناموفق — تلاش دوباره';$('startBtn').disabled=false;
  $('startBtn').onclick=()=>location.reload();
  $('errorMessage').textContent='مدل سه‌بعدی بارگذاری نشد. اتصال اینترنت را بررسی و صفحه را دوباره باز کنید.';$('errorMessage').classList.remove('hidden');
 });
@@ -153,11 +164,12 @@ function update(dt){
  if(Math.abs(speed)>.15)heading+=steer*dt*(.32+1.32/(1+Math.abs(speed)*.072))*Math.sign(speed)*(input.handbrake?1.5:1);
  car.rotation.y=heading;
  let nx=car.position.x+Math.sin(heading)*speed*dt,nz=car.position.z+Math.cos(heading)*speed*dt;
- const blocked=buildings.some(b=>Math.abs(nx-b.x)<b.w/2+1.05&&Math.abs(nz-b.z)<b.d/2+1.8);
+ const blocked=buildings.some(b=>Math.abs(nx-b.x)<b.w/2+1.12&&Math.abs(nz-b.z)<b.d/2+2.3);
  if(blocked){speed*=-.16;}else{car.position.x=THREE.MathUtils.clamp(nx,-465,465);car.position.z=THREE.MathUtils.clamp(nz,-465,465);}
  carVisual.rotation.z=THREE.MathUtils.lerp(carVisual.rotation.z,-steer*Math.min(Math.abs(speed)/40,1)*.045,dt*5);
  carVisual.rotation.x=THREE.MathUtils.lerp(carVisual.rotation.x,input.brake?.018:input.gas?-.012:0,dt*5);
  carVisual.position.y=Math.sin(time*21)*Math.min(Math.abs(speed)/150,.012);
+ for(const mat of brakeMaterials)mat.emissiveIntensity=THREE.MathUtils.lerp(mat.emissiveIntensity,input.brake?2.5:1,Math.min(1,dt*9));
  const kph=Math.round(Math.abs(speed)*3.6);$('speed').textContent=kph;$('gear').textContent=speed<-.5?'R':speed<.5?'N':Math.min(5,Math.ceil(kph/35));$('speedFill').style.width=`${Math.min(100,kph/155*100)}%`;
  if(soundOn&&audioCtx&&gain){osc.frequency.setTargetAtTime(35+Math.abs(speed)*2.6,audioCtx.currentTime,.12);gain.gain.setTargetAtTime(started&&!paused?.008+Math.abs(speed)*.00013:0,audioCtx.currentTime,.12);}
 }
