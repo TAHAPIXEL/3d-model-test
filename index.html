@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0" />
+  <meta name="theme-color" content="#101219" />
+  <meta name="description" content="PRIDE DRIVE — تجربه رانندگی سه‌بعدی با مدل واقعی پراید. روی موبایل و کامپیوتر بازی کنید." />
+  <title>PRIDE DRIVE — آزاد بران</title>
+</head>
+<body>
+  <div id="app">
+    <div id="scene" aria-label="محیط سه‌بعدی رانندگی"></div>
+    <div class="grain"></div>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Pride Drive"><span class="brand-mark">P<span>✦</span></span><span class="brand-word">PRIDE<span>DRIVE</span></span></a>
+      <div class="top-right"><span class="live-dot"></span><span>تجربه رانندگی آزاد</span><span class="separator"></span><span class="top-en">OPEN WORLD · 01</span></div>
+    </header>
+    <main>
+      <section id="intro" class="intro">
+        <div class="intro-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> جاده مال توئه <span class="eyebrow-index">/ 001</span></div>
+          <h1>فقط یک ماشین.<br/><em>بی‌نهایت مسیر.</em></h1>
+          <p>پشت فرمان پراید بشین و توی یک شهر آزاد رانندگی کن. این‌بار، ماجراجویی از همین‌جا شروع می‌شه.</p>
+          <div class="intro-actions"><button id="startBtn" class="primary-btn" disabled><span id="startLabel">در حال آماده‌سازی ماشین...</span><span class="btn-arrow">↗</span></button><span class="action-hint">رایگان · بدون نصب</span></div>
+          <div class="intro-meta"><span><b>01</b> ماشین واقعی</span><span><b>∞</b> مسیرهای باز</span><span><b>24/7</b> آماده حرکت</span></div>
+        </div>
+        <div class="hero-side"><span class="hero-side-line"></span><span>ساخته شده برای رانندگی</span><span class="hero-side-line"></span></div>
+        <div class="hero-number">01 <span>/</span> 01</div>
+      </section>
+      <section id="hud" class="hud hidden" aria-label="داشبورد بازی">
+        <div class="hud-top"><div class="location"><span class="location-dot">✦</span><div><small>حالت رانندگی</small><strong>شهر آزاد</strong></div></div><div class="hud-actions"><button id="cameraBtn" title="تغییر دوربین">◉ <span>دوربین</span></button><button id="soundBtn" title="صدا">♪ <span>صدا: خاموش</span></button><button id="pauseBtn" title="توقف">Ⅱ <span>توقف</span></button></div></div>
+        <div class="hud-bottom"><div class="drive-info"><span class="drive-line"></span><span>رانندگی آزاد<br/><b>جاده منتظر توئه.</b></span></div><div class="speedometer"><div class="speed-reading"><span id="speed">0</span><div><span>KM/H</span><strong id="gear">N</strong></div></div><div class="speed-track"><div id="speedFill"></div></div><span class="speed-caption">PRIDE <span>·</span> DRIVE</span></div></div>
+        <div class="keyboard-help">W / ↑ گاز <i></i> S / ↓ ترمز و دنده عقب <i></i> A D / ← → فرمان <i></i> C دوربین <i></i> SPACE ترمز دستی</div>
+        <div class="touch-controls"><div class="steer-controls"><button class="touch-button" data-control="left" aria-label="فرمان چپ">↶</button><button class="touch-button" data-control="right" aria-label="فرمان راست">↷</button></div><div class="pedal-controls"><button class="touch-button brake" data-control="brake" aria-label="ترمز">ترمز</button><button class="touch-button gas" data-control="gas" aria-label="گاز">گاز <span>↑</span></button></div></div>
+      </section>
+      <div id="pauseOverlay" class="pause-overlay hidden"><div class="pause-card"><div class="eyebrow">یک توقف کوتاه</div><h2>هنوز راه مونده.</h2><p>هر وقت آماده بودی، برگرد پشت فرمون.</p><button id="resumeBtn" class="primary-btn">ادامه رانندگی <span class="btn-arrow">↗</span></button><button id="restartBtn" class="text-btn">شروع دوباره از ابتدا</button></div></div>
+      <div id="errorMessage" class="error-message hidden"></div>
+    </main>
+    <footer id="footer" class="footer"><span>PRIDE DRIVE © 2026</span><span class="footer-mid">طراحی شده برای لذت مسیر، نه مقصد.</span><span>SCROLL LESS. DRIVE MORE. ↗</span></footer>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
